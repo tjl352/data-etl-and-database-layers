@@ -1,0 +1,118 @@
+<svg viewBox="0 0 820 560" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+  <title>etl_pipeline — Code Architecture</title>
+  <desc>Module-level architecture diagram of the etl_pipeline Python package showing how pipeline.py orchestrates config, extract, transform, enrich, and load modules, and their external dependencies.</desc>
+
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/>
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <rect width="820" height="560" fill="#f9fafb" rx="12"/>
+
+  <!-- Title -->
+  <text x="410" y="32" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">etl_pipeline — Code Architecture</text>
+
+  <!-- pipeline.py -->
+  <rect x="310" y="55" width="200" height="56" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="410" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">pipeline.py</text>
+  <text x="410" y="93" text-anchor="middle" font-size="9.5" fill="#94a3b8">Orchestrator · Entry point</text>
+  <text x="410" y="105" text-anchor="middle" font-size="9" fill="#64748b">run() → step 1→2→3→4</text>
+
+  <!-- config.py -->
+  <rect x="310" y="148" width="200" height="64" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="410" y="168" text-anchor="middle" font-size="11" font-weight="600" fill="#374151">config.py</text>
+  <text x="410" y="184" text-anchor="middle" font-size="9.5" fill="#6b7280">MongoConfig</text>
+  <text x="410" y="197" text-anchor="middle" font-size="9.5" fill="#6b7280">GroqConfig · PostgresConfig</text>
+  <text x="410" y="207" text-anchor="middle" font-size="9" fill="#9ca3af">python-dotenv · .env</text>
+
+  <!-- pipeline → config -->
+  <line x1="410" y1="111" x2="410" y2="146" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="420" y="132" font-size="8.5" fill="#6b7280">load_config()</text>
+
+  <!-- extract.py -->
+  <rect x="30" y="290" width="165" height="90" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="113" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">① extract.py</text>
+  <text x="113" y="330" text-anchor="middle" font-size="9.5" fill="#6b7280">get_collection()</text>
+  <text x="113" y="344" text-anchor="middle" font-size="9.5" fill="#6b7280">extract() → list[dict]</text>
+  <text x="113" y="358" text-anchor="middle" font-size="9" fill="#86efac">pymongo</text>
+  <text x="113" y="370" text-anchor="middle" font-size="9" fill="#86efac">ObjectId → str</text>
+
+  <!-- transform.py -->
+  <rect x="220" y="290" width="165" height="90" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="303" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">② transform.py</text>
+  <text x="303" y="330" text-anchor="middle" font-size="9.5" fill="#6b7280">transform() → DataFrame</text>
+  <text x="303" y="344" text-anchor="middle" font-size="9.5" fill="#6b7280">json_normalize · clean</text>
+  <text x="303" y="358" text-anchor="middle" font-size="9" fill="#93c5fd">pandas</text>
+  <text x="303" y="370" text-anchor="middle" font-size="9" fill="#93c5fd">dedup · type coerce</text>
+
+  <!-- enrich.py -->
+  <rect x="410" y="290" width="165" height="90" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="493" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#6d28d9">③ enrich.py</text>
+  <text x="493" y="330" text-anchor="middle" font-size="9.5" fill="#6b7280">enrich() → DataFrame</text>
+  <text x="493" y="344" text-anchor="middle" font-size="9.5" fill="#6b7280">batch rows → Groq</text>
+  <text x="493" y="358" text-anchor="middle" font-size="9" fill="#c4b5fd">groq SDK</text>
+  <text x="493" y="370" text-anchor="middle" font-size="9" fill="#c4b5fd">JSON parse · merge</text>
+
+  <!-- load.py -->
+  <rect x="600" y="290" width="185" height="90" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="693" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#c2410c">④ load.py</text>
+  <text x="693" y="330" text-anchor="middle" font-size="9.5" fill="#6b7280">load() → int</text>
+  <text x="693" y="344" text-anchor="middle" font-size="9.5" fill="#6b7280">_upsert() ON CONFLICT</text>
+  <text x="693" y="358" text-anchor="middle" font-size="9" fill="#fed7aa">SQLAlchemy · psycopg2</text>
+  <text x="693" y="370" text-anchor="middle" font-size="9" fill="#fed7aa">chunked batch insert</text>
+
+  <!-- pipeline → each module -->
+  <path d="M360,160 Q113,160 113,288" stroke="#3b82f6" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+  <path d="M370,160 Q303,200 303,288" stroke="#3b82f6" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+  <path d="M450,160 Q493,200 493,288" stroke="#3b82f6" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+  <path d="M460,160 Q693,160 693,288" stroke="#3b82f6" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+
+  <!-- Data flow between steps -->
+  <line x1="196" y1="335" x2="218" y2="335" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="207" y="328" text-anchor="middle" font-size="8" fill="#6b7280">docs</text>
+  <line x1="386" y1="335" x2="408" y2="335" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="397" y="328" text-anchor="middle" font-size="8" fill="#6b7280">df</text>
+  <line x1="576" y1="335" x2="598" y2="335" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="587" y="328" text-anchor="middle" font-size="8" fill="#6b7280">df+</text>
+
+  <!-- External services -->
+  <rect x="30" y="440" width="165" height="60" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="113" y="463" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">MongoDB</text>
+  <text x="113" y="480" text-anchor="middle" font-size="9.5" fill="#6b7280">Collection · find()</text>
+  <text x="113" y="493" text-anchor="middle" font-size="9" fill="#9ca3af">External database</text>
+
+  <rect x="410" y="440" width="165" height="60" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="493" y="463" text-anchor="middle" font-size="11" font-weight="600" fill="#6d28d9">Groq Cloud API</text>
+  <text x="493" y="480" text-anchor="middle" font-size="9.5" fill="#6b7280">chat.completions</text>
+  <text x="493" y="493" text-anchor="middle" font-size="9" fill="#9ca3af">llama3 / mixtral</text>
+
+  <rect x="600" y="440" width="185" height="60" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="693" y="463" text-anchor="middle" font-size="11" font-weight="600" fill="#c2410c">PostgreSQL</text>
+  <text x="693" y="480" text-anchor="middle" font-size="9.5" fill="#6b7280">normalized_records table</text>
+  <text x="693" y="493" text-anchor="middle" font-size="9" fill="#9ca3af">External database</text>
+
+  <!-- Module → service connections -->
+  <line x1="113" y1="381" x2="113" y2="438" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr-green)"/>
+  <line x1="493" y1="381" x2="493" y2="438" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr-purple)"/>
+  <line x1="693" y1="381" x2="693" y2="438" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr)"/>
+
+  <!-- Legend -->
+  <rect x="218" y="440" width="175" height="82" rx="6" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="306" y="458" text-anchor="middle" font-size="9.5" font-weight="600" fill="#374151">Legend</text>
+  <line x1="230" y1="470" x2="255" y2="470" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="310" y="474" text-anchor="middle" font-size="9" fill="#374151">pipeline imports module</text>
+  <line x1="230" y1="486" x2="255" y2="486" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="310" y="490" text-anchor="middle" font-size="9" fill="#374151">data passed between steps</text>
+  <line x1="230" y1="502" x2="255" y2="502" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <text x="310" y="506" text-anchor="middle" font-size="9" fill="#374151">external I/O call</text>
+</svg>
